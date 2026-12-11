@@ -2,7 +2,24 @@
 
 An AI-powered personal execution system that turns goals into verified accomplishments.
 
-Design docs live in [`docs/`](docs):
+**Status:** M0 Foundations: authentication, onboarding, row-level security, background jobs, tests and CI. See the [roadmap](docs/ROADMAP.md).
+
+## Quick start
+
+```bash
+pnpm install
+pnpm db:start
+cp .env.example .env.local   # then paste the local keys, see docs/SETUP.md
+pnpm dev
+```
+
+Full instructions: [docs/SETUP.md](docs/SETUP.md).
+
+## Stack
+
+Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 + shadcn/ui · Supabase (Postgres, Auth, Storage) · Inngest · Zod · pino · Vitest · Playwright · GitHub Actions · Vercel
+
+## Docs
 
 - [PRD](docs/PRD.md): MVP product requirements across 12 core domains
 - [Architecture](docs/ARCHITECTURE.md): system design, workflows, API boundaries
@@ -10,3 +27,15 @@ Design docs live in [`docs/`](docs):
 - [Agent design](docs/AGENT_DESIGN.md): agent orchestration, tools, budgets
 - [Security](docs/SECURITY.md): tenant isolation, secrets, AI safety
 - [Roadmap](docs/ROADMAP.md): milestones and the minimum vertical slice
+- [Setup](docs/SETUP.md): local development, environments, deployment
+
+## Project layout
+
+```
+src/app/            routes: (auth) pages, (app) protected pages, auth/confirm, api/inngest
+src/components/     UI (shadcn/ui-style components in components/ui)
+src/server/         server-only code: env, logger, errors, auth, onboarding, jobs
+src/lib/            shared code: Supabase clients, generated DB types, route rules
+supabase/           local config, migrations, email templates
+tests/              unit, rls (database), e2e (Playwright)
+```

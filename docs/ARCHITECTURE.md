@@ -67,9 +67,9 @@ Enforcement: the `ai` module has **no import access** to domain write services (
 
 ```
 unbound/
-  app/                      Next.js App Router
+  src/app/                  Next.js App Router (src/ directory layout)
     (marketing)/            public pages
-    (auth)/                 login, signup, recover, callback
+    (auth)/                 login, signup, forgot-password; auth/confirm + auth/reset-password for email links
     (app)/                  protected: today, goals, tasks, approvals, review, settings, onboarding
     api/inngest/route.ts    Inngest serve handler
     api/...                 route handlers for webhooks/uploads only
