@@ -1,6 +1,6 @@
 # UNBOUND — Data Model
 
-Status: Draft v0.2 · Last updated: 2026-12-11
+Status: v0.3 (M1 implemented) · Last updated: 2026-12-11
 
 Related: [PRD.md](PRD.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [SECURITY.md](SECURITY.md)
 
@@ -171,7 +171,7 @@ Execution owner semantics:
 
 `blocked` is derived (view `task_readiness`), never stored.
 
-**task_dependencies**: id, user_id, predecessor_id, successor_id, created_at. CHECK `predecessor_id <> successor_id`; UNIQUE (predecessor_id, successor_id); composite FKs to tasks with user_id. Inserts go through `add_task_dependency(pred, succ)`, which locks the user's dependency rows, runs a recursive-CTE reachability check from `succ` to `pred`, and raises `cycle_detected` (SQLSTATE `P0001`, detail = path). A trigger runs the same check for any direct insert.
+**task_dependencies**: id, user_id, predecessor_id, successor_id, created_at. CHECK `predecessor_id <> successor_id`; UNIQUE (predecessor_id, successor_id); composite FKs to tasks with user_id. A trigger on insert/update takes a per-user advisory lock, runs a recursive-CTE reachability check from `successor_id` to `predecessor_id`, and raises SQLSTATE `UB001` if the edge would close a cycle.
 
 **view task_readiness**: per task, `unmet_predecessor_count`, `is_actionable` (status in (`ready`,`scheduled`) and count = 0), `is_blocked`.
 
@@ -326,17 +326,27 @@ Applied only through `apply_approved(approval_id)`.
 
 ## 4. Transactional state transitions
 
-State changes on `goals`, `milestones`, `tasks`, `criteria` and `approval_requests` go through SQL functions that run in one transaction, take the row lock, check `version` (optimistic concurrency), validate the transition against an allowed-transition table, apply side effects, and write `audit_logs`:
+State changes on `goals`, `milestones`, `tasks` and `criteria` go through SQL functions (migration `..._state_transitions.sql`). Each runs in one transaction: it locks the row, compares `version` with the caller's expected version (optimistic concurrency), validates the transition against the allowed-transition table, checks guards, applies side effects and writes `audit_logs`. They are `SECURITY INVOKER`, so RLS still applies to every row they touch.
 
 | Function | Purpose |
 |---|---|
-| `transition_task(task_id, to_status, expected_version)` | guards in §5; returns new row; raises `version_conflict` / `invalid_transition` / `guard_failed` |
-| `transition_goal(goal_id, to_status, expected_version)` | goal guards |
-| `add_task_dependency(pred, succ)` / `remove_task_dependency(id)` | cycle-safe |
-| `decide_verification(criterion_id, verdict, evidence_ids, rationale, expected_version)` | appends decision, updates criterion, cascades milestone/goal completion |
-| `apply_approved(approval_id, edited_payload)` | applies an approved proposal atomically |
+| `transition_task(task_id, to_status, expected_version)` | Task state machine and guards (§5) |
+| `transition_goal(goal_id, to_status, expected_version)` | Goal guards; `abandoned` cancels open tasks and milestones |
+| `transition_milestone(milestone_id, to_status, expected_version)` | Milestone completion guards |
+| `decide_verification(criterion_id, verdict, evidence_ids, rationale, expected_version)` | Appends a decision to `verifications`, updates the criterion, enforces evidence and metric rules |
+| `apply_approved(approval_id, edited_payload)` | Applies an approved proposal atomically (added in M3 with the planner) |
 
-Plain field edits (title, description) use `update … where id = $1 and version = $2` from the repository layer; zero rows updated → `version_conflict`.
+Status columns cannot be changed any other way: a `guard_status_change` trigger rejects direct status updates, and inserts with a non-initial status, unless the write comes from one of these functions.
+
+Cycle prevention is a `BEFORE INSERT/UPDATE` trigger on `task_dependencies` that takes a per-user advisory lock, then walks successors with a recursive CTE. Two concurrent inserts that would each close half of a cycle are serialized, so one fails.
+
+Plain field edits use `update … where id = $1 and version = $2` from the repository layer (`src/server/repo/util.ts`); zero rows updated means `version_conflict` (or not found). A `bump_version` trigger increments `version` on every update.
+
+Errors raised by the schema use custom SQLSTATEs with user-safe messages, mapped in `src/server/errors.ts`: `UB001` cycle, `UB002` invalid transition, `UB003` guard failed, `UB004` version conflict, `UB005` invalid reference.
+
+### Implemented in M1 vs later
+
+Implemented in M1: every table in §3.1–3.8 plus `check_ins`, `notifications`, `audit_logs` and `outbox_events`. Added with the milestone that first uses them: `schedule_runs` (M4), `commitments`, `accountability_events`, `weekly_reviews`, `notification_deliveries` (M6).
 
 ## 5. Key invariants (tested)
 
@@ -361,6 +371,6 @@ Plain field edits (title, description) use `update … where id = $1 and version
 ## 7. Migrations
 
 - `supabase/migrations/<timestamp>_<name>.sql`, applied by the Supabase CLI; never manual changes.
-- Order: helpers (`set_updated_at`, `bump_version`) → profiles & preferences (+ auth trigger) → goals, conversations, milestones, tasks, criteria, dependencies → schedules, resources, artifacts → evidence, verifications → agents → approvals → accountability → notifications → audit & outbox → RLS & storage policies → state-transition functions.
+- Files: `..._foundation.sql` (helpers, profiles, preferences, availability, audit log, onboarding), `..._core_domain.sql` (all domain tables and structural triggers), `..._state_transitions.sql` (status guard and transition functions), `..._core_rls.sql` (RLS policies and column privileges). Storage buckets and policies arrive with file uploads (M2).
 - TypeScript types generated with `supabase gen types typescript --local > src/lib/database.types.ts`.
 - Forward-only; RLS and repository tests run on every migration in CI.

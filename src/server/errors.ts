@@ -64,7 +64,19 @@ export function zodFieldErrors(error: ZodError): Record<string, string[]> {
 
 /** Map Postgres / PostgREST errors raised by our SQL functions to AppErrors. */
 export function fromPostgresError(err: { code?: string; message?: string; details?: string }): AppError {
+  // Custom SQLSTATEs from our migrations carry a user-safe message.
+  const dbMessage = err.message?.trim() || undefined;
   switch (err.code) {
+    case "UB001": // cycle_detected
+      return new AppError("conflict", dbMessage ?? "That dependency would create a cycle.", { cause: err });
+    case "UB002": // invalid_transition
+      return new AppError("validation", dbMessage ?? "That change isn't allowed.", { cause: err });
+    case "UB003": // guard_failed
+      return new AppError("validation", dbMessage ?? "Some requirements aren't met yet.", { cause: err });
+    case "UB004": // version_conflict
+      return ConflictError(dbMessage);
+    case "UB005": // invalid_reference
+      return new AppError("validation", dbMessage ?? "That link between items isn't valid.", { cause: err });
     case "28000":
       return UnauthenticatedError();
     case "22023":
@@ -78,7 +90,9 @@ export function fromPostgresError(err: { code?: string; message?: string; detail
     case "42501":
       return new AppError("forbidden", "You don't have access to that.");
     case "P0002":
-      return NotFoundError();
+      return new AppError("not_found", dbMessage ?? "That item was not found.", { cause: err });
+    case "23503":
+      return new AppError("validation", "That refers to something that doesn't exist.", { cause: err });
     default:
       return new AppError("internal", "Something went wrong. Please try again.", { cause: err });
   }

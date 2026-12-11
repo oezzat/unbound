@@ -35,6 +35,18 @@ describe("error mapping", () => {
     expect(e.status).toBe(status);
   });
 
+  it.each([
+    ["UB001", "conflict"],
+    ["UB002", "validation"],
+    ["UB003", "validation"],
+    ["UB004", "conflict"],
+    ["UB005", "validation"],
+  ])("maps schema error %s to %s and keeps the database's user-safe message", (code, expected) => {
+    const e = fromPostgresError({ code, message: "This dependency would create a cycle." });
+    expect(e.code).toBe(expected);
+    expect(e.message).toBe("This dependency would create a cycle.");
+  });
+
   it("parseInput throws ValidationError with field errors", () => {
     const schema = z.object({ email: z.email() });
     expect(() => parseInput(schema, { email: "nope" })).toThrow(AppError);

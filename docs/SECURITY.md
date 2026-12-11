@@ -34,7 +34,7 @@ Related: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATA_MODEL.md](DATA_MODEL.md) ·
 - Append-only tables (`audit_logs`, `verifications`, `agent_actions`, `accountability_events`): select + insert only (insert where the app writes via user session; otherwise service role).
 - `outbox_events`: no policies for `authenticated` (deny all).
 - Cross-row consistency: references carry `user_id` and are checked by composite FKs/triggers, so a user cannot attach their task to another user's goal even by guessing ids.
-- SQL functions that mutate across tables (`apply_approved`, `add_task_dependency`, `set_task_status`) are `SECURITY INVOKER` where possible; any `SECURITY DEFINER` function sets `search_path = ''`, checks `auth.uid()` explicitly, and is `REVOKE`d from `anon`.
+- SQL functions that mutate across tables (`transition_task`, `transition_goal`, `transition_milestone`, `decide_verification`, `apply_approved`) are `SECURITY INVOKER` where possible; any `SECURITY DEFINER` function sets `search_path = ''`, checks `auth.uid()` explicitly, and is `REVOKE`d from `anon`.
 - **Tests**: `tests/rls/` creates two users and asserts, per table, that user B cannot select, insert, update or delete user A's rows, and that `anon` sees nothing. These run in CI on every migration change.
 
 ### 3.1 Service role

@@ -2,7 +2,7 @@
 
 An AI-powered personal execution system that turns goals into verified accomplishments.
 
-**Status:** M0 Foundations: authentication, onboarding, row-level security, background jobs, tests and CI. See the [roadmap](docs/ROADMAP.md).
+**Status:** M0 Foundations and M1 Data layer are done: authentication, onboarding, the full core schema with row-level security and transactional state transitions, typed repositories, background jobs, tests and CI. See the [roadmap](docs/ROADMAP.md).
 
 ## Quick start
 
@@ -34,7 +34,7 @@ Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 + shadcn/ui · Supabase (P
 ```
 src/app/            routes: (auth) pages, (app) protected pages, auth/confirm, api/inngest
 src/components/     UI (shadcn/ui-style components in components/ui)
-src/server/         server-only code: env, logger, errors, auth, onboarding, jobs
+src/server/         server-only code: env, logger, errors, auth, onboarding, jobs, repo (typed data access)
 src/lib/            shared code: Supabase clients, generated DB types, route rules
 supabase/           local config, migrations, email templates
 tests/              unit, rls (database), e2e (Playwright)
