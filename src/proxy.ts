@@ -1,12 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isPublicPath, ONBOARDING_ROUTE } from "@/lib/routes";
+import { isPreviewMode } from "@/server/views/preview";
 
 /**
  * Refreshes the Supabase session cookie on every request and guards app routes.
  * Onboarding completion is enforced in the (app) layout, which can read the profile.
  */
 export async function proxy(request: NextRequest) {
+  // Local preview mode renders sample data with no sign-in (never in production builds).
+  if (isPreviewMode()) return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

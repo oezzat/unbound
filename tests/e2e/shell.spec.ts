@@ -8,7 +8,7 @@ test("landing page and auth pages render on this viewport", async ({ page }) => 
 });
 
 test("protected routes redirect to login", async ({ page }) => {
-  for (const path of ["/today", "/settings", "/onboarding"]) {
+  for (const path of ["/today", "/goals", "/assistant", "/timeline", "/approvals", "/settings", "/onboarding"]) {
     await page.goto(path);
     await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(path)}`));
   }
