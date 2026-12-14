@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarCheck, Sparkles } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { IntentComposer } from "@/components/work/composer";
+import { IntentComposer, IntentSuggestion } from "@/components/work/composer";
 import { EmptyState, List, PageHeader, Section, TextLink } from "@/components/work/primitives";
 import { AiUpdateRow } from "@/components/work/run-row";
 import { StateBadge, StateIcon } from "@/components/work/state";
@@ -67,12 +67,20 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     <div className="grid gap-10">
       <div className="grid gap-6">
         <PageHeader eyebrow={date} title={`${greeting(now, tz)}${data.displayName ? `, ${data.displayName}` : ""}`} />
-        {sp.welcome ? <Alert variant="success">You&apos;re set up. Tell UNBOUND your first goal below.</Alert> : null}
+        {sp.welcome ? <Alert variant="success">You&apos;re set up. Pick an objective below, or describe a new one.</Alert> : null}
         {sp.password_updated ? <Alert variant="success">Your password was updated.</Alert> : null}
         <IntentComposer autoFocus={!data.hasGoals} />
       </div>
 
-      {!data.hasGoals ? (
+      {data.suggestions.length && !data.hasGoals ? (
+        <Section title="From your setup" id="suggestions" description="Pick one to start. UNBOUND will ask a few questions first.">
+          <ul className="bg-raised divide-y rounded-xl border">
+            {data.suggestions.map((o) => (
+              <IntentSuggestion key={o} text={o} />
+            ))}
+          </ul>
+        </Section>
+      ) : !data.hasGoals ? (
         <EmptyState icon={Sparkles} title="Start with one thing that matters">
           A goal can be big or small: run a 10K, launch a side business, learn a language. UNBOUND asks a few questions,
           drafts a plan, and you approve it before anything happens.

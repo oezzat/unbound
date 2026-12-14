@@ -669,7 +669,12 @@ export function previewSource(scenario: "sample" | "empty" | "error" = "sample")
     scenario === "error" ? Promise.reject(new Error("Preview: simulated failure to load data.")) : Promise.resolve(v);
   return {
     // The account always loads, so the shell renders and only page content fails in the "error" scenario.
-    account: () => Promise.resolve({ userLabel: "alex@example.com", displayName: "Alex", timezone: TZ }),
+    account: () => Promise.resolve({
+        userLabel: "alex@example.com",
+        displayName: "Alex",
+        timezone: TZ,
+        objectives: ["Run my first 10K", "Launch my pottery side business", "Learn conversational Spanish"],
+      }),
     goals: () => ok(d.goals),
     milestones: () => ok(d.milestones),
     tasks: () => ok(d.tasks),

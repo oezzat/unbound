@@ -12,7 +12,7 @@ import { isPreviewMode } from "./preview";
  * mode (see preview.ts) substitutes sample rows with the same shapes.
  */
 export interface Source {
-  account(): Promise<{ userLabel: string; displayName: string | null; timezone: string }>;
+  account(): Promise<{ userLabel: string; displayName: string | null; timezone: string; objectives: string[] }>;
   goals(): Promise<Row<"goals">[]>;
   milestones(): Promise<Row<"milestones">[]>;
   tasks(): Promise<Row<"tasks">[]>;
@@ -41,8 +41,13 @@ function supabaseSource(): Source {
   const db = cache(createSupabaseServerClient);
   return {
     async account() {
-      const { user, profile } = await requireOnboardedAccount();
-      return { userLabel: user.email ?? "Signed in", displayName: profile.display_name, timezone: profile.timezone };
+      const { user, profile, preferences } = await requireOnboardedAccount();
+      return {
+        userLabel: user.email ?? "Signed in",
+        displayName: profile.display_name,
+        timezone: profile.timezone,
+        objectives: preferences.primary_objectives,
+      };
     },
     goals: async () => rows(await (await db()).from("goals").select().order("priority").order("created_at")),
     milestones: async () => rows(await (await db()).from("milestones").select().order("position").order("target_date")),

@@ -214,6 +214,8 @@ export interface TimelineData {
 export interface TodayData {
   displayName: string | null;
   hasGoals: boolean;
+  /** Objectives from onboarding that aren't goals yet, offered as one-tap starts. */
+  suggestions: string[];
   next: TaskItem | null;
   alsoToday: TaskItem[];
   upcoming: TaskItem[];

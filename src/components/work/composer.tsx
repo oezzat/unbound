@@ -132,3 +132,29 @@ export function MessageComposer({ conversationId }: { conversationId: string }) 
     />
   );
 }
+
+/** One tap turns an onboarding objective into a goal, through the same path as typing it. */
+export function IntentSuggestion({ text }: { text: string }) {
+  const [state, run, pending] = useActionState<Result, FormData>(captureIntentAction, null);
+  return (
+    <li>
+      <form action={run} className="flex flex-wrap items-center gap-3 px-4 py-3">
+        <input type="hidden" name="intent" value={text} />
+        <span className="min-w-0 flex-1 text-[0.9375rem]">{text}</span>
+        <button
+          type="submit"
+          disabled={pending}
+          className="text-primary focus-visible:ring-ring/50 shrink-0 rounded-md px-2 py-1 text-sm font-medium outline-none hover:underline focus-visible:ring-[3px] disabled:opacity-60"
+          aria-label={`Make “${text}” a goal`}
+        >
+          {pending ? "Starting…" : "Start this"}
+        </button>
+        {state && !state.ok ? (
+          <span role="alert" className="text-destructive basis-full text-sm">
+            {state.error.message}
+          </span>
+        ) : null}
+      </form>
+    </li>
+  );
+}

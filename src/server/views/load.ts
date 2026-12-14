@@ -28,6 +28,7 @@ import { countByState, deriveWorkState, rankNextActions, type ExecutionOwner, ty
 import type { Json } from "@/lib/database.types";
 import type { Row } from "@/server/repo/types";
 import { logger } from "@/server/logger";
+import { titleFromIntent } from "@/server/workspace/schemas";
 import { isPreviewMode } from "./preview";
 import { getSource } from "./source";
 
@@ -323,6 +324,9 @@ export async function loadToday(now = new Date()): Promise<TodayData> {
   return {
     displayName: account.displayName,
     hasGoals: graph.goals.some((g) => g.status !== "abandoned"),
+    suggestions: account.objectives.filter(
+      (o) => !graph.goals.some((g) => g.title.toLowerCase() === titleFromIntent(o).toLowerCase()),
+    ),
     next,
     alsoToday,
     upcoming,
