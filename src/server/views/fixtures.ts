@@ -29,6 +29,7 @@ export function buildPreviewData(now = new Date()) {
     description: null,
     desired_outcome: null,
     motivation: null,
+    original_intent: null,
     target_date: null,
     priority: 3,
     status: "active",

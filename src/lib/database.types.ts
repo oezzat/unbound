@@ -295,16 +295,42 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
-                },"goals": {
+                },"goal_intakes": {
                   Row: {
-                    "achieved_at": string | null,"created_at": string,"description": string | null,"desired_outcome": string | null,"id": string,"motivation": string | null,"priority": number,"source": string,"status": string,"target_date": string | null,"title": string,"updated_at": string,"user_id": string,"version": number
+                    "answers": NonNullable<Json>,"approved": Json | null,"approved_at": string | null,"conversation_id": string | null,"created_at": string,"goal_id": string,"id": string,"interpretation": Json | null,"last_error": Json | null,"model": string | null,"original_intent": string,"prompt_version": string | null,"provider": string | null,"revision": number,"rounds": number,"status": string,"updated_at": string,"usage": NonNullable<Json>,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "achieved_at"?: string | null,"created_at"?: string,"description"?: string | null,"desired_outcome"?: string | null,"id"?: string,"motivation"?: string | null,"priority"?: number,"source"?: string,"status"?: string,"target_date"?: string | null,"title": string,"updated_at"?: string,"user_id": string,"version"?: number
+                    "answers"?: NonNullable<Json>,"approved"?: Json | null,"approved_at"?: string | null,"conversation_id"?: string | null,"created_at"?: string,"goal_id": string,"id"?: string,"interpretation"?: Json | null,"last_error"?: Json | null,"model"?: string | null,"original_intent": string,"prompt_version"?: string | null,"provider"?: string | null,"revision"?: number,"rounds"?: number,"status"?: string,"updated_at"?: string,"usage"?: NonNullable<Json>,"user_id": string
                   }
                   Update: {
-                    "achieved_at"?: string | null,"created_at"?: string,"description"?: string | null,"desired_outcome"?: string | null,"id"?: string,"motivation"?: string | null,"priority"?: number,"source"?: string,"status"?: string,"target_date"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string,"version"?: number
+                    "answers"?: NonNullable<Json>,"approved"?: Json | null,"approved_at"?: string | null,"conversation_id"?: string | null,"created_at"?: string,"goal_id"?: string,"id"?: string,"interpretation"?: Json | null,"last_error"?: Json | null,"model"?: string | null,"original_intent"?: string,"prompt_version"?: string | null,"provider"?: string | null,"revision"?: number,"rounds"?: number,"status"?: string,"updated_at"?: string,"usage"?: NonNullable<Json>,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "goal_intakes_conversation_id_user_id_fkey"
+      columns: ["conversation_id","user_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id","user_id"]
+    },{
+      foreignKeyName: "goal_intakes_goal_id_user_id_fkey"
+      columns: ["goal_id","user_id"]
+isOneToOne: false
+      referencedRelation: "goals"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"goals": {
+                  Row: {
+                    "achieved_at": string | null,"created_at": string,"description": string | null,"desired_outcome": string | null,"id": string,"motivation": string | null,"original_intent": string | null,"priority": number,"source": string,"status": string,"target_date": string | null,"title": string,"updated_at": string,"user_id": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "achieved_at"?: string | null,"created_at"?: string,"description"?: string | null,"desired_outcome"?: string | null,"id"?: string,"motivation"?: string | null,"original_intent"?: string | null,"priority"?: number,"source"?: string,"status"?: string,"target_date"?: string | null,"title": string,"updated_at"?: string,"user_id": string,"version"?: number
+                  }
+                  Update: {
+                    "achieved_at"?: string | null,"created_at"?: string,"description"?: string | null,"desired_outcome"?: string | null,"id"?: string,"motivation"?: string | null,"original_intent"?: string | null,"priority"?: number,"source"?: string,"status"?: string,"target_date"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string,"version"?: number
                   }
                   Relationships: [
                     
@@ -637,7 +663,31 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "complete_onboarding":
+            "approve_goal_intake":
+{ Args: { "p_approved": Json,"p_criteria": Json,"p_expected_revision": number,"p_goal": Json,"p_intake_id": string }; Returns: {
+              "achieved_at": string | null,
+"created_at": string,
+"description": string | null,
+"desired_outcome": string | null,
+"id": string,
+"motivation": string | null,
+"original_intent": string | null,
+"priority": number,
+"source": string,
+"status": string,
+"target_date": string | null,
+"title": string,
+"updated_at": string,
+"user_id": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "goals"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"complete_onboarding":
 { Args: { "p_communication_style": string,"p_display_name"?: string,"p_primary_objectives": (string)[],"p_timezone": string,"p_weekly_available_minutes": number,"p_working_days": (number)[],"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
               "created_at": string,
 "deletion_requested_at": string | null,
@@ -700,6 +750,7 @@ isOneToOne: false
 "desired_outcome": string | null,
 "id": string,
 "motivation": string | null,
+"original_intent": string | null,
 "priority": number,
 "source": string,
 "status": string,

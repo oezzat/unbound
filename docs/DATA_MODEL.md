@@ -109,8 +109,27 @@ Created by trigger on `auth.users` insert (with its `user_preferences` row).
 | status | text | `draft` \| `planning` \| `active` \| `paused` \| `achieved` \| `abandoned` |
 | achieved_at | timestamptz null | |
 | source | text | `onboarding` \| `manual` |
+| original_intent | text null | the user's own words at capture, verbatim; not client-updatable |
 
 Index: `(user_id, status)`.
+
+**goal_intakes** (goal capture; one per goal)
+| Column | Type | Notes |
+|---|---|---|
+| id, user_id | | |
+| goal_id | uuid unique | the draft goal created at capture |
+| conversation_id | uuid null | the `goal_intake` conversation |
+| original_intent | text not null | verbatim; immutable (trigger) |
+| status | text | `interpreting` \| `needs_answers` \| `ready` \| `failed` \| `approved` |
+| revision | integer | bumped per interpretation; approval names the revision reviewed |
+| rounds | integer | clarification rounds answered |
+| interpretation | jsonb null | Zod-validated `Interpretation` (src/server/intake/schema.ts) |
+| answers | jsonb | `[{questionId, field, question, answer \| null (skipped), assumptionIfSkipped, round}]` |
+| approved, approved_at | jsonb, timestamptz | the interpretation as approved, with edited fields and accepted assumptions; set only by `approve_goal_intake()`; frozen after |
+| last_error | jsonb null | `{code, message}` when interpretation failed |
+| provider, model, prompt_version, usage | | last run's model and cumulative tokens |
+
+`approve_goal_intake(intake, expected_revision, goal, criteria, approved)` writes the reviewed fields to the goal, replaces its unverified outcome criteria, freezes the intake, moves the goal `draft → planning`, and writes `goal.intake_approved` to the audit log, in one transaction.
 
 ### 3.3 Conversations
 
@@ -126,7 +145,7 @@ Index: `(user_id, status)`.
 | agent_run_id | uuid null | assistant messages produced by a run |
 | created_at | | |
 
-Clarifying questions during goal intake are assistant messages in a `goal_intake` conversation; answers are user messages.
+The user's first words are a user message in a `goal_intake` conversation. Clarifying questions and answers live on `goal_intakes` (structured, so the planner can read them); the conversation can mirror them later.
 
 ### 3.4 Milestones
 

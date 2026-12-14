@@ -13,6 +13,8 @@ import { formatMinutes, greeting } from "@/lib/format";
 import type { TaskItem } from "@/lib/view-models";
 import { loadTimezone, loadToday } from "@/server/views/load";
 
+// Capturing a goal has Claude read it in the same request.
+export const maxDuration = 300;
 export const metadata: Metadata = { title: "Today" };
 
 function NextAction({ task, tz }: { task: TaskItem; tz: string }) {

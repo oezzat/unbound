@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import type { GoalSummary } from "@/lib/view-models";
 import { loadGoals } from "@/server/views/load";
 
+// Capturing a goal has Claude read it in the same request.
+export const maxDuration = 300;
 export const metadata: Metadata = { title: "Goals" };
 
 const RISK = { on_track: null, at_risk: "At risk", late: "Behind" } as const;
