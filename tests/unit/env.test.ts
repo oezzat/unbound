@@ -17,6 +17,21 @@ describe("server env validation", () => {
     );
   });
 
+  it("defaults goal capture to Claude and refuses the scripted provider when deployed", () => {
+    const env = parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: key });
+    expect(env).toMatchObject({ AI_INTAKE_MODEL: "claude-opus-5-5", AI_INTAKE_EFFORT: "medium", AI_INTAKE_PROVIDER: "anthropic" });
+    expect(env.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(() =>
+      parseServerEnv({
+        APP_ENV: "production",
+        SUPABASE_SERVICE_ROLE_KEY: key,
+        INNGEST_EVENT_KEY: "e",
+        INNGEST_SIGNING_KEY: "s",
+        AI_INTAKE_PROVIDER: "fixture",
+      }),
+    ).toThrow(/AI_INTAKE_PROVIDER/);
+  });
+
   it("reports variable names but never values", () => {
     try {
       parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: "short-secret" });

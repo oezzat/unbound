@@ -24,6 +24,10 @@ export default defineConfig({
           fileParallelism: false,
         },
       },
+      {
+        extends: true,
+        test: { name: "llm", include: ["tests/llm/**/*.test.ts"], environment: "node", testTimeout: 180_000 },
+      },
     ],
     coverage: { provider: "v8", include: ["src/**/*.ts"], exclude: ["src/lib/database.types.ts"] },
   },

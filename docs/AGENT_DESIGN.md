@@ -152,6 +152,15 @@ Consequential tools (send email, create calendar event, purchase, post) are **no
 - **Output `Assessment`**: `{ verdict: 'meets'|'does_not_meet'|'insufficient', rationale, citedEvidenceIds[], missing?: string }`.
 - **Result**: `verifications(kind=ai_assessment)`; criterion → `pending_verification`; notify. The human decision is a separate `verifications(kind=decision)` row.
 
+### 6.6 Goal capture (intake)
+- **Trigger**: the user submits "What do you want to accomplish?" (or answers clarifying questions). Runs inline in the server action, not as a job: the user is waiting on the result.
+- **Model**: `AI_INTAKE_MODEL` (default `claude-opus-5-5`), adaptive thinking, `AI_INTAKE_EFFORT` (default `medium`), structured output from the Zod wire schema, server-side refusal fallback.
+- **Output `Interpretation`** (src/server/intake/schema.ts): desired outcome, motivation, success criteria, deadline, budget, available time, effort estimate, resources, constraints, experience, risks, assumptions, conflicts, ambiguity, feasibility, clarifying questions. Every value carries a source: `stated` / `inferred` / `assumed` / `unknown`.
+- **Validation**: wire schema parse, then normalization and `interpretationSchema`; up to 2 repair turns with the validation issues.
+- **Deterministic review** (src/server/intake/review.ts): drops `minor` questions and questions about stated or already-answered fields; caps questions by scale (1 / 3 / 4) and rounds (2); asks which reading is meant for ambiguous goals; fills non-essential gaps (time from onboarding, budget, deadline) with labelled assumptions; flags past, unrealistic (capacity below the optimistic effort) and tight deadlines, impossible weekly hours, hours above onboarding availability, and model-reported conflicts.
+- **Result handling**: stored on `goal_intakes`; the user reviews and edits; approval re-checks the edited values (past dates refused; an unrealistic deadline needs explicit acknowledgement) and commits through `approve_goal_intake()`.
+- **Failure**: provider errors, refusals and invalid output are recorded on the intake; the user can retry or plan manually. Without `ANTHROPIC_API_KEY` capture still saves the words.
+
 ## 7. Prompting standards
 
 - System prompts are versioned files in `src/server/ai/prompts/<agent>.v<n>.md`; the version is stored on `agent_runs`.

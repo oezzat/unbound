@@ -125,7 +125,7 @@ export interface MilestoneView {
 }
 
 export interface GoalWorkspace {
-  goal: GoalSummary & { motivation: string | null; version: number };
+  goal: GoalSummary & { motivation: string | null; originalIntent: string | null; version: number };
   criteria: Criterion[];
   milestones: MilestoneView[];
   looseTasks: TaskItem[];

@@ -9,6 +9,8 @@ import { relativePast } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { loadAssistant, loadTimezone } from "@/server/views/load";
 
+// Capturing a goal has Claude read it in the same request.
+export const maxDuration = 300;
 export const metadata: Metadata = { title: "Assistant" };
 
 export default async function AssistantPage({ searchParams }: PageProps<"/assistant">) {

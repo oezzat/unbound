@@ -405,7 +405,7 @@ export async function loadGoalWorkspace(goalId: string, now = new Date()): Promi
   );
 
   return {
-    goal: { ...summary, motivation: g.motivation, version: g.version },
+    goal: { ...summary, motivation: g.motivation, originalIntent: g.original_intent, version: g.version },
     criteria: criteria.filter((c) => c.goal_id === goalId).map(criterion),
     milestones,
     looseTasks: goalItems.filter((i) => !i.milestone),

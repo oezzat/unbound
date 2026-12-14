@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, ListChecks, Sparkles } from "lucide-react";
 import { ApprovalCard } from "@/components/approvals/inbox";
+import { Alert } from "@/components/ui/alert";
 import { CriteriaList } from "@/components/work/criteria";
 import { Disclosure, EmptyState, List, OutcomeProgress, PageHeader, Section } from "@/components/work/primitives";
 import { AiUpdateRow } from "@/components/work/run-row";
@@ -11,6 +12,7 @@ import { formatDayKey } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { MilestoneView, TaskItem } from "@/lib/view-models";
 import { WORK_STATE_META, WORK_STATES, type WorkState } from "@/lib/work-state";
+import { findOpenIntake } from "@/server/views/capture";
 import { loadGoalWorkspace, loadTimezone } from "@/server/views/load";
 
 export async function generateMetadata({ params }: PageProps<"/goals/[goalId]">): Promise<Metadata> {
@@ -130,6 +132,7 @@ export default async function GoalPage({ params, searchParams }: PageProps<"/goa
   const match = (t: TaskItem) => !show || t.state === show;
   const currentId = ws.milestones.find((m) => m.status === "in_progress" || m.status === "pending")?.id;
   const hasPlan = ws.milestones.length > 0 || ws.looseTasks.length > 0;
+  const openIntake = goal.status === "draft" ? await findOpenIntake(goal.id) : null;
 
   return (
     <div className="grid gap-10">
@@ -148,9 +151,25 @@ export default async function GoalPage({ params, searchParams }: PageProps<"/goa
         >
           {goal.outcome}
         </PageHeader>
+        {openIntake ? (
+          <Link
+            href={`/capture/${openIntake}`}
+            className="bg-state-approval/10 hover:bg-state-approval/15 focus-visible:ring-ring/50 rounded-xl px-4 py-3 text-sm font-medium outline-none focus-visible:ring-[3px]"
+          >
+            Finish reviewing this goal →
+          </Link>
+        ) : null}
+        {sp.approved ? (
+          <Alert variant="success">Goal approved. Next, UNBOUND drafts a plan for you to review.</Alert>
+        ) : null}
         {goal.motivation ? (
           <Disclosure summary={<span className="text-muted-foreground text-sm">Why this matters to you</span>}>
             <p className="text-sm text-pretty">{goal.motivation}</p>
+          </Disclosure>
+        ) : null}
+        {goal.originalIntent ? (
+          <Disclosure summary={<span className="text-muted-foreground text-sm">In your words</span>}>
+            <p className="text-sm text-pretty whitespace-pre-wrap">{goal.originalIntent}</p>
           </Disclosure>
         ) : null}
       </div>

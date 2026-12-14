@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { runAction } from "@/server/action";
 import { AppError, fromPostgresError, UnauthenticatedError, type ActionResult } from "@/server/errors";
-import { createGoal, transitionTask } from "@/server/repo";
+import { transitionTask } from "@/server/repo";
+import { createIntake, getIntake, interpretIntake } from "@/server/intake/service";
+import { intakeAccount } from "@/server/intake/account";
 import { parseInput } from "@/server/validate";
 import { isPreviewMode } from "@/server/views/preview";
 import { intentSchema, messageSchema, moveTaskSchema, titleFromIntent } from "./schemas";
@@ -24,30 +26,24 @@ async function signedIn() {
 }
 
 /**
- * The primary input: "What do you want to accomplish?" Saves the intent as a draft
- * goal with an intake conversation holding the user's words, then opens that
- * conversation. Planning (clarifying questions, proposed plan) attaches here in M3.
+ * The primary input: "What do you want to accomplish?" Saves the user's words verbatim
+ * as a draft goal with its intake record, has UNBOUND read them into a structured goal
+ * (outcome, criteria, deadline, constraints, assumptions, questions), and opens the
+ * review. If the AI is unavailable the words are still saved and the review offers a
+ * retry or manual planning.
  */
-export async function captureIntentAction(_prev: unknown, form: FormData): Promise<ActionResult<{ conversationId: string }>> {
+export async function captureIntentAction(_prev: unknown, form: FormData): Promise<ActionResult<{ intakeId: string }>> {
   const result = await runAction("workspace.capture_intent", async () => {
     const { intent } = parseInput(intentSchema, { intent: form.get("intent") });
     const { db, user } = await signedIn();
-    const goal = await createGoal(db, user.id, { title: titleFromIntent(intent), description: intent, source: "manual" });
-    const conv = await db
-      .from("conversations")
-      .insert({ user_id: user.id, goal_id: goal.id, kind: "goal_intake", title: goal.title })
-      .select("id")
-      .single();
-    if (conv.error) throw fromPostgresError(conv.error);
-    const msg = await db
-      .from("messages")
-      .insert({ user_id: user.id, conversation_id: conv.data.id, role: "user", content: intent });
-    if (msg.error) throw fromPostgresError(msg.error);
-    return { conversationId: conv.data.id };
+    const { intakeId } = await createIntake(db, user.id, intent, titleFromIntent(intent));
+    const intake = await getIntake(db, intakeId);
+    await interpretIntake(db, intake, await intakeAccount(db, user.id));
+    return { intakeId };
   });
   if (result.ok) {
     revalidatePath("/", "layout");
-    redirect(`/assistant?c=${result.data.conversationId}`);
+    redirect(`/capture/${result.data.intakeId}`);
   }
   return result;
 }
