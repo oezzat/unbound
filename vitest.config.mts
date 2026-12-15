@@ -28,6 +28,10 @@ export default defineConfig({
         extends: true,
         test: { name: "llm", include: ["tests/llm/**/*.test.ts"], environment: "node", testTimeout: 180_000 },
       },
+      {
+        extends: true,
+        test: { name: "eval", include: ["evals/**/*.eval.test.ts"], environment: "node", testTimeout: 600_000 },
+      },
     ],
     coverage: { provider: "v8", include: ["src/**/*.ts"], exclude: ["src/lib/database.types.ts"] },
   },
