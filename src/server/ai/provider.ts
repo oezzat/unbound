@@ -131,3 +131,11 @@ export function intakeProvider(): LLMProvider | null {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 120_000, maxRetries: 2 });
   return new AnthropicProvider(client, env.AI_INTAKE_MODEL, env.AI_INTAKE_EFFORT);
 }
+
+/** The planner's provider, or null when no API key is set. */
+export function plannerProvider(): LLMProvider | null {
+  const env = serverEnv();
+  if (!env.ANTHROPIC_API_KEY) return null;
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 300_000, maxRetries: 2 });
+  return new AnthropicProvider(client, env.AI_PLANNER_MODEL, env.AI_PLANNER_EFFORT);
+}

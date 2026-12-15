@@ -19,6 +19,9 @@ export const serverEnvSchema = z
     // "fixture" replays scripted interpretations (src/server/intake/fixtures.ts); development and test only.
     AI_INTAKE_PROVIDER: z.enum(["anthropic", "fixture"]).default("anthropic"),
     AI_INTAKE_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("medium"),
+    // Goal decomposition (src/server/planning). Plans are longer and harder than intake, so effort defaults higher.
+    AI_PLANNER_MODEL: z.string().min(1).default("claude-opus-5-5"),
+    AI_PLANNER_EFFORT: z.enum(["low", "medium", "high", "xhigh", "max"]).default("high"),
   })
   .superRefine((env, ctx) => {
     const deployed = env.APP_ENV === "production" || env.APP_ENV === "preview";
