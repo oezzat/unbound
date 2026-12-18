@@ -7,6 +7,8 @@ export type Row<T extends keyof Tables> = Tables[T]["Row"];
 export type Insert<T extends keyof Tables> = Tables[T]["Insert"];
 export type Update<T extends keyof Tables> = Tables[T]["Update"];
 
+export type ViewRow<T extends keyof Database["public"]["Views"]> = Database["public"]["Views"][T]["Row"];
+
 export type Goal = Row<"goals">;
 export type Milestone = Row<"milestones">;
 export type Task = Row<"tasks">;

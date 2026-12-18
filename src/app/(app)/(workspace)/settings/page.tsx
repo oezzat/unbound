@@ -2,12 +2,20 @@ import type { Metadata } from "next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireOnboardedAccount } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { PageHeader } from "@/components/work/primitives";
+import { isPreviewMode } from "@/server/views/preview";
 
 export const metadata: Metadata = { title: "Settings" };
 
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default async function SettingsPage() {
+  if (isPreviewMode())
+    return (
+      <div className="grid gap-6">
+        <PageHeader title="Settings">Settings show your real profile. Sign in to a real account to see them.</PageHeader>
+      </div>
+    );
   const { user, profile, preferences } = await requireOnboardedAccount();
   const supabase = await createSupabaseServerClient();
   const { data: windows } = await supabase
@@ -28,7 +36,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+      <PageHeader title="Settings" />
       <Card>
         <CardHeader>
           <CardTitle>Profile and preferences</CardTitle>

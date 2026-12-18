@@ -13,6 +13,8 @@ cp .env.example .env.local   # then paste the local keys, see docs/SETUP.md
 pnpm dev
 ```
 
+To look at the interface without a database: `UNBOUND_PREVIEW=1 pnpm dev` (sample data, no sign-in, dev only).
+
 Full instructions: [docs/SETUP.md](docs/SETUP.md).
 
 ## Stack
@@ -27,6 +29,7 @@ Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 + shadcn/ui · Supabase (P
 - [Agent design](docs/AGENT_DESIGN.md): agent orchestration, tools, budgets
 - [Security](docs/SECURITY.md): tenant isolation, secrets, AI safety
 - [Roadmap](docs/ROADMAP.md): milestones and the minimum vertical slice
+- [Interface design](docs/DESIGN.md): screens, work states, accessibility
 - [Setup](docs/SETUP.md): local development, environments, deployment
 
 ## Project layout

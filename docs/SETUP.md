@@ -18,6 +18,10 @@ pnpm jobs:dev            # optional, in another terminal: Inngest dev server at 
 
 Emails (signup confirmation, password reset) are captured by Mailpit at http://127.0.0.1:54324. Nothing is sent to real inboxes locally.
 
+### Previewing the interface without a database
+
+`UNBOUND_PREVIEW=1 pnpm dev` shows every screen with sample data and no sign-in (see [DESIGN.md](DESIGN.md) §8). The Supabase variables still need placeholder values. Only works under `next dev` with `APP_ENV` development or test.
+
 ### Everyday commands
 
 | Command | What it does |

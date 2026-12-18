@@ -1,7 +1,7 @@
-import { AppShell } from "@/components/shell/app-shell";
 import { requireUser } from "@/server/auth/session";
+import { isPreviewMode } from "@/server/views/preview";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const user = await requireUser();
-  return <AppShell userLabel={user.email ?? "Signed in"}>{children}</AppShell>;
+  if (!isPreviewMode()) await requireUser();
+  return children;
 }
