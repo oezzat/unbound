@@ -377,14 +377,14 @@ isOneToOne: false
                   ]
                 },"milestones": {
                   Row: {
-                    "completed_at": string | null,"created_at": string,"description": string | null,"goal_id": string,"id": string,"position": number,"risk": string,"status": string,"target_date": string | null,"title": string,"updated_at": string,"user_id": string,"version": number
+                    "completed_at": string | null,"created_at": string,"description": string | null,"goal_id": string,"id": string,"position": number,"risk": string,"status": string,"target_date": string | null,"target_date_locked": boolean,"title": string,"updated_at": string,"user_id": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "completed_at"?: string | null,"created_at"?: string,"description"?: string | null,"goal_id": string,"id"?: string,"position"?: number,"risk"?: string,"status"?: string,"target_date"?: string | null,"title": string,"updated_at"?: string,"user_id": string,"version"?: number
+                    "completed_at"?: string | null,"created_at"?: string,"description"?: string | null,"goal_id": string,"id"?: string,"position"?: number,"risk"?: string,"status"?: string,"target_date"?: string | null,"target_date_locked"?: boolean,"title": string,"updated_at"?: string,"user_id": string,"version"?: number
                   }
                   Update: {
-                    "completed_at"?: string | null,"created_at"?: string,"description"?: string | null,"goal_id"?: string,"id"?: string,"position"?: number,"risk"?: string,"status"?: string,"target_date"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string,"version"?: number
+                    "completed_at"?: string | null,"created_at"?: string,"description"?: string | null,"goal_id"?: string,"id"?: string,"position"?: number,"risk"?: string,"status"?: string,"target_date"?: string | null,"target_date_locked"?: boolean,"title"?: string,"updated_at"?: string,"user_id"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -433,6 +433,20 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"deletion_requested_at"?: string | null,"display_name"?: string | null,"id"?: string,"onboarding_completed_at"?: string | null,"timezone"?: string,"updated_at"?: string,"user_id"?: never
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"schedule_runs": {
+                  Row: {
+                    "block_count": number,"created_at": string,"duration_ms": number,"engine_version": string,"explanations": NonNullable<Json>,"id": string,"infeasible": NonNullable<Json>,"input_hash": string,"ran_at": string,"report": NonNullable<Json>,"task_count": number,"trigger": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "block_count": number,"created_at"?: string,"duration_ms": number,"engine_version": string,"explanations"?: NonNullable<Json>,"id"?: string,"infeasible"?: NonNullable<Json>,"input_hash": string,"ran_at"?: string,"report": NonNullable<Json>,"task_count": number,"trigger": string,"user_id": string
+                  }
+                  Update: {
+                    "block_count"?: number,"created_at"?: string,"duration_ms"?: number,"engine_version"?: string,"explanations"?: NonNullable<Json>,"id"?: string,"infeasible"?: NonNullable<Json>,"input_hash"?: string,"ran_at"?: string,"report"?: NonNullable<Json>,"task_count"?: number,"trigger"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -552,6 +566,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "task_schedules_schedule_run_id_fkey"
+      columns: ["schedule_run_id"]
+isOneToOne: false
+      referencedRelation: "schedule_runs"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "task_schedules_task_id_user_id_fkey"
       columns: ["task_id","user_id"]
 isOneToOne: false
@@ -567,14 +587,14 @@ isOneToOne: false
                   ]
                 },"tasks": {
                   Row: {
-                    "agent_instructions": Json | null,"completed_at": string | null,"created_at": string,"created_by": string,"deferral_count": number,"definition_of_done": string | null,"description": string | null,"desired_outcome": string | null,"due_at": string | null,"energy": string,"estimated_ai_minutes": number | null,"estimated_human_minutes": number | null,"execution_owner": string,"goal_id": string | null,"id": string,"kind": string,"milestone_id": string | null,"parent_task_id": string | null,"pending_approval_id": string | null,"priority": number,"research_required": boolean,"research_requirements": Json | null,"start_at": string | null,"started_at": string | null,"status": string,"title": string,"updated_at": string,"user_id": string,"version": number
+                    "agent_instructions": Json | null,"completed_at": string | null,"created_at": string,"created_by": string,"deferral_count": number,"definition_of_done": string | null,"description": string | null,"desired_outcome": string | null,"due_at": string | null,"due_locked": boolean,"energy": string,"estimated_ai_minutes": number | null,"estimated_human_minutes": number | null,"execution_owner": string,"goal_id": string | null,"id": string,"kind": string,"milestone_id": string | null,"parent_task_id": string | null,"pending_approval_id": string | null,"priority": number,"research_required": boolean,"research_requirements": Json | null,"start_at": string | null,"started_at": string | null,"status": string,"title": string,"updated_at": string,"user_id": string,"version": number,"wait_minutes": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "agent_instructions"?: Json | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string,"deferral_count"?: number,"definition_of_done"?: string | null,"description"?: string | null,"desired_outcome"?: string | null,"due_at"?: string | null,"energy"?: string,"estimated_ai_minutes"?: number | null,"estimated_human_minutes"?: number | null,"execution_owner"?: string,"goal_id"?: string | null,"id"?: string,"kind"?: string,"milestone_id"?: string | null,"parent_task_id"?: string | null,"pending_approval_id"?: string | null,"priority"?: number,"research_required"?: boolean,"research_requirements"?: Json | null,"start_at"?: string | null,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"user_id": string,"version"?: number
+                    "agent_instructions"?: Json | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string,"deferral_count"?: number,"definition_of_done"?: string | null,"description"?: string | null,"desired_outcome"?: string | null,"due_at"?: string | null,"due_locked"?: boolean,"energy"?: string,"estimated_ai_minutes"?: number | null,"estimated_human_minutes"?: number | null,"execution_owner"?: string,"goal_id"?: string | null,"id"?: string,"kind"?: string,"milestone_id"?: string | null,"parent_task_id"?: string | null,"pending_approval_id"?: string | null,"priority"?: number,"research_required"?: boolean,"research_requirements"?: Json | null,"start_at"?: string | null,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"user_id": string,"version"?: number,"wait_minutes"?: number
                   }
                   Update: {
-                    "agent_instructions"?: Json | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string,"deferral_count"?: number,"definition_of_done"?: string | null,"description"?: string | null,"desired_outcome"?: string | null,"due_at"?: string | null,"energy"?: string,"estimated_ai_minutes"?: number | null,"estimated_human_minutes"?: number | null,"execution_owner"?: string,"goal_id"?: string | null,"id"?: string,"kind"?: string,"milestone_id"?: string | null,"parent_task_id"?: string | null,"pending_approval_id"?: string | null,"priority"?: number,"research_required"?: boolean,"research_requirements"?: Json | null,"start_at"?: string | null,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string,"version"?: number
+                    "agent_instructions"?: Json | null,"completed_at"?: string | null,"created_at"?: string,"created_by"?: string,"deferral_count"?: number,"definition_of_done"?: string | null,"description"?: string | null,"desired_outcome"?: string | null,"due_at"?: string | null,"due_locked"?: boolean,"energy"?: string,"estimated_ai_minutes"?: number | null,"estimated_human_minutes"?: number | null,"execution_owner"?: string,"goal_id"?: string | null,"id"?: string,"kind"?: string,"milestone_id"?: string | null,"parent_task_id"?: string | null,"pending_approval_id"?: string | null,"priority"?: number,"research_required"?: boolean,"research_requirements"?: Json | null,"start_at"?: string | null,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string,"version"?: number,"wait_minutes"?: number
                   }
                   Relationships: [
                     {
@@ -663,7 +683,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "approve_goal_intake":
+            "apply_schedule_run":
+{ Args: { "p_blocks": Json,"p_milestones": Json,"p_now": string,"p_run": Json,"p_task_dues": Json,"p_user_id": string }; Returns: string
+                           },
+"approve_goal_intake":
 { Args: { "p_approved": Json,"p_criteria": Json,"p_expected_revision": number,"p_goal": Json,"p_intake_id": string }; Returns: {
               "achieved_at": string | null,
 "created_at": string,
@@ -777,6 +800,7 @@ isOneToOne: false
 "risk": string,
 "status": string,
 "target_date": string | null,
+"target_date_locked": boolean,
 "title": string,
 "updated_at": string,
 "user_id": string,
@@ -799,6 +823,7 @@ isOneToOne: false
 "description": string | null,
 "desired_outcome": string | null,
 "due_at": string | null,
+"due_locked": boolean,
 "energy": string,
 "estimated_ai_minutes": number | null,
 "estimated_human_minutes": number | null,
@@ -818,7 +843,8 @@ isOneToOne: false
 "title": string,
 "updated_at": string,
 "user_id": string,
-"version": number
+"version": number,
+"wait_minutes": number
             }
                           SetofOptions: {
         from: "*"

@@ -33,6 +33,7 @@ export async function completeOnboardingAction(_prev: unknown, form: FormData): 
     // Durable follow-up work runs in the background; onboarding never fails because of it.
     try {
       await sendEvent({ name: "user/onboarding.completed", data: { userId: user.id, objectiveCount: input.objectives.length } });
+      await sendEvent({ name: "schedule/requested", data: { userId: user.id, reason: "availability_changed" } });
     } catch (err) {
       logger.warn({ err }, "could not enqueue onboarding event");
     }

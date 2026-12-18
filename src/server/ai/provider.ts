@@ -139,3 +139,15 @@ export function plannerProvider(): LLMProvider | null {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 300_000, maxRetries: 2 });
   return new AnthropicProvider(client, env.AI_PLANNER_MODEL, env.AI_PLANNER_EFFORT);
 }
+
+/**
+ * The provider that words schedule explanations, or null when no API key is set (the
+ * deterministic explanation is used then). It only rephrases engine facts, so it
+ * runs at low effort on the intake model.
+ */
+export function explainerProvider(): LLMProvider | null {
+  const env = serverEnv();
+  if (!env.ANTHROPIC_API_KEY) return null;
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 60_000, maxRetries: 2 });
+  return new AnthropicProvider(client, env.AI_INTAKE_MODEL, "low");
+}
