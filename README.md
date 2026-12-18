@@ -29,6 +29,7 @@ Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 + shadcn/ui · Supabase (P
 - [Agent design](docs/AGENT_DESIGN.md): agent orchestration, tools, budgets
 - [Security](docs/SECURITY.md): tenant isolation, secrets, AI safety
 - [Roadmap](docs/ROADMAP.md): milestones and the minimum vertical slice
+- [Scheduling](docs/SCHEDULING.md): the deterministic scheduling engine
 - [Interface design](docs/DESIGN.md): screens, work states, accessibility
 - [Setup](docs/SETUP.md): local development, environments, deployment
 

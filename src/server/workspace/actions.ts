@@ -10,6 +10,7 @@ import { createIntake, getIntake, interpretIntake } from "@/server/intake/servic
 import { intakeAccount } from "@/server/intake/account";
 import { parseInput } from "@/server/validate";
 import { isPreviewMode } from "@/server/views/preview";
+import { requestReschedule } from "@/server/scheduling/request";
 import { intentSchema, messageSchema, moveTaskSchema, titleFromIntent } from "./schemas";
 
 const PREVIEW_READ_ONLY = () =>
@@ -70,8 +71,9 @@ export async function moveTaskAction(_prev: unknown, form: FormData): Promise<Ac
       to: form.get("to"),
       version: form.get("version"),
     });
-    const { db } = await signedIn();
+    const { db, user } = await signedIn();
     const task = await transitionTask(db, input.taskId, input.to, input.version);
+    await requestReschedule(user.id, task.status === "done" ? "task_completed" : "task_changed");
     revalidatePath("/", "layout");
     return { status: task.status };
   });
